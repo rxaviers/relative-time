@@ -49,6 +49,22 @@ describe("relative-time", function () {
     });
   });
 
+  it("overrides individual thresholds without changing other instances", function () {
+    const threshold = { month: Infinity };
+    const custom = new RelativeTime("en", { threshold });
+    const target = plain("2014-04-10T12:00:00");
+    const options = { now: baseNow };
+
+    expect(custom.format(target, options)).to.equal("24 months ago");
+    expect(relativeTime.format(target, options)).to.equal("2 years ago");
+    expect(custom.format(plain("2016-04-10T10:00:00"), options)).to.equal(
+      "2 hours ago"
+    );
+    expect(new RelativeTime({ threshold }).format(target, options)).to.equal(
+      "24 months ago"
+    );
+  });
+
   describe("bestFit", function () {
     it("should format seconds-distant dates", function () {
       expect(

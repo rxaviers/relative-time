@@ -105,13 +105,15 @@ High‑level formatter that **resolves the unit** and **formats** the string.
 ```ts
 new RelativeTime(
   locales?: string | string[],
-  options?: Intl.RelativeTimeFormatOptions
+  options?: Intl.RelativeTimeFormatOptions & { threshold?: Partial<Record<"month" | "day" | "hour" | "minute" | "second", number>> }
 )
 ```
 
 - `locales` — same semantics as other `Intl` constructors (e.g., `"en"`, `["fr", "en"]`).
 - `options` — forwarded to `Intl.RelativeTimeFormat` (e.g., `{ style: "short", numeric: "auto" }`).
   Tip: `numeric: "auto"` yields strings like “yesterday/tomorrow”; `numeric: "always"` gives “1 day ago / in 1 day”.
+
+- `threshold` — override individual cutoffs for this instance. For example, `new RelativeTime({ threshold: { month: Infinity } })` keeps long intervals in months instead of switching to years.
 
 #### `format(date, options?) => string`
 

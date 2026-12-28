@@ -230,9 +230,17 @@ RelativeTimeResolver.threshold = {
 };
 
 export default class RelativeTime {
-  constructor() {
+  constructor(localesOrFormatter, options) {
     this.formatters = RelativeTime.initializeFormatters(...arguments);
-    this.resolver = new RelativeTimeResolver();
+    const settings = isOptions(localesOrFormatter)
+      ? localesOrFormatter
+      : options;
+    const threshold = settings && settings.threshold;
+    this.resolver = new RelativeTimeResolver({
+      threshold: threshold
+        ? Object.assign({}, RelativeTimeResolver.threshold, threshold)
+        : undefined,
+    });
   }
 
   format(date, options = {}) {
@@ -249,23 +257,32 @@ export default class RelativeTime {
 RelativeTime.bestFit = RelativeTimeResolver.bestFit;
 RelativeTime.threshold = RelativeTimeResolver.threshold;
 
+function isFormatter(value) {
+  return (
+    value &&
+    typeof value.format === "function" &&
+    typeof value.resolvedOptions === "function"
+  );
+}
+
+function isOptions(value) {
+  return (
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    !isFormatter(value)
+  );
+}
+
 RelativeTime.initializeFormatters = function (localesOrFormatter, options) {
   let locales = localesOrFormatter;
   let formatOptions = options;
 
-  if (
-    localesOrFormatter &&
-    typeof localesOrFormatter.format === "function" &&
-    typeof localesOrFormatter.resolvedOptions === "function"
-  ) {
+  if (isFormatter(localesOrFormatter)) {
     return createFormatterMap(localesOrFormatter);
   }
 
-  if (
-    localesOrFormatter &&
-    typeof localesOrFormatter === "object" &&
-    !Array.isArray(localesOrFormatter)
-  ) {
+  if (isOptions(localesOrFormatter)) {
     formatOptions = localesOrFormatter;
     locales = undefined;
   }
